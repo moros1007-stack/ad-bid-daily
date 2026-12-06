@@ -105,3 +105,31 @@ class NationalAdTest(unittest.TestCase):
     def test_transit_and_private_unchanged(self):
         r = classify(N("광고 대행 입찰", "어느 교통공사", source="서울교통공사"), CFG)
         self.assertIsNone(r)  # 교통공사 게시판은 지역이 안 잡히면 지금처럼 버린다
+
+
+class MergedGwangjuTest(unittest.TestCase):
+    """2026-12-06: 광주가 '전남광주통합특별시'로 통합돼 기관명이 '전남…'으로 시작한다(60일 실데이터 기관명).
+    광주 쪽·통합시 본청은 '광주', 전남 쪽(전남동부청사·무안청사·전남 시군)은 지금처럼 범위 밖."""
+    AD = "시정홍보 옥외 전광판 광고 송출 대행"
+
+    def test_gwangju_side_is_gwangju(self):
+        for org, demand in [("전남광주통합특별시 북구", ""), ("전남광주통합특별시 광주도서관", ""),
+                            ("전남광주통합특별시", ""), ("전남광주통합특별시교육청 광주청사", ""),
+                            ("조달청 광주지방조달청", "전남광주통합특별시교육청 광주청사")]:
+            r = classify(N(self.AD, org, demand=demand), CFG)
+            self.assertIsNotNone(r, org)
+            self.assertEqual(r.region, "광주", org)
+
+    def test_jeonnam_side_stays_out(self):
+        for org in ["전남광주통합특별시 전남동부청사", "전남광주통합특별시 무안청사", "전남광주통합특별시 목포시",
+                    "전남광주통합특별시교육청 전남광주통합특별시교육청전남창의융합교육원"]:
+            self.assertIsNone(classify(N(self.AD, org), CFG), org)
+            self.assertIsNone(classify(N("2027년 종합광고대행사 선정", org), CFG), org)  # '전국'으로도 넣지 않음
+
+    def test_old_name_still_works(self):
+        self.assertEqual(classify(N(self.AD, "광주광역시 북구"), CFG).region, "광주")
+
+    def test_equipment_design_is_suspect(self):
+        # 60일 실데이터: 전광판 설치 통신공사 설계는 광고 입찰이 아니라 장비 공고 → 제외 의심
+        r = classify(N("광주교육연수원 실내전광판 설치 통신공사 설계용역 수의계약 안내공고", "전남광주통합특별시교육청 광주청사"), CFG)
+        self.assertEqual((r.region, r.suspect), ("광주", True))

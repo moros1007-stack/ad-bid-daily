@@ -2531,5 +2531,28 @@
   "kind": "대행 용역",
   "suspect": false,
   "first_seen": "2026-12-06"
+ },
+ "g2b:R26BK01866271": {
+  "uid": "g2b:R26BK01866271",
+  "source": "나라장터",
+  "no": "R26BK01866271",
+  "title": "광주교육연수원 실내전광판 설치 통신공사 설계용역 수의계약 안내공고",
+  "org": "전남광주통합특별시교육청 광주청사",
+  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866271&bidPbancOrd=000",
+  "ord": 0,
+  "demand_org": "전남광주통합특별시교육청 광주청사",
+  "posted": "2026-11-30 17:34",
+  "close": "2026-12-04 10:00",
+  "open_": "2026-12-04 11:00",
+  "price": 21520000,
+  "qual": "지역제한(본사또는참여지사소재지), 업종제한, 수의계약",
+  "status": "정상",
+  "region": "광주",
+  "media": [
+   "옥외"
+  ],
+  "kind": "대행 용역",
+  "suspect": true,
+  "first_seen": "2026-12-06"
  }
 }

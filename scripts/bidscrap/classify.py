@@ -49,6 +49,15 @@ def _match_region(text: str, cfg: dict) -> str | None:
     if not text:
         return None
     regions = cfg["regions"]
+    # 통합된 시(2026 전남광주통합특별시): 통합시 이름을 지운 나머지에 전남 쪽 단어가 있으면 범위 밖,
+    # 없으면(광주청사·광주 자치구·본청·이름으로 알 수 없는 산하기관) 그 지역. config regions.<지역>.merged
+    for name, r in regions.items():
+        m = r.get("merged")
+        if m and any(x in text for x in m["names"]):
+            rest = text
+            for x in m["names"]:
+                rest = rest.replace(x, " ")
+            return None if any(w in rest for w in m["exclude"]) else name
     for name, r in regions.items():
         if any(a in text for a in r["agencies"]):
             return name
