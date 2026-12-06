@@ -1,4 +1,4 @@
-import unittest
+import contextlib, io, unittest
 from datetime import datetime
 from bidscrap.model import Notice
 from bidscrap import mail
@@ -100,14 +100,18 @@ class SendMailTest(unittest.TestCase):
         FakeSMTP.sent = []
 
     def test_skips_without_settings(self):
-        rc = send_mail.main(environ={}, smtp_factory=FakeSMTP, now=NOW, notices=ROWS)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):  # GitHub 실행 화면에 안내 문구가 찍히지 않게
+            rc = send_mail.main(environ={}, smtp_factory=FakeSMTP, now=NOW, notices=ROWS)
         self.assertEqual(rc, 0)
         self.assertEqual(FakeSMTP.sent, [])
+        self.assertIn("보내지 않음", out.getvalue())
 
     def test_sends_with_settings(self):
         env = {"MAIL_USER": "sender@example.com", "MAIL_APP_PASSWORD": "pw", "MAIL_TO": " a@example.com, b@example.com ;c@example.com ",
                "PAGE_URL": PAGE, "STATUS_JSON": '{"나라장터": "정상"}'}
-        rc = send_mail.main(environ=env, smtp_factory=FakeSMTP, now=NOW, notices=ROWS)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = send_mail.main(environ=env, smtp_factory=FakeSMTP, now=NOW, notices=ROWS)
         self.assertEqual(rc, 0)
         host, port, login, msg = FakeSMTP.sent[0]
         self.assertEqual((host, port, login), ("smtp.gmail.com", 465, ("sender@example.com", "pw")))
