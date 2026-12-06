@@ -39,6 +39,12 @@ class RenderTest(unittest.TestCase):
     def test_noindex(self):
         self.assertIn('<meta name="robots" content="noindex, nofollow">', render([], {}, [], GEN))
 
+    def test_no_close_uses_opening_time(self):
+        # 마감일이 없으면 개찰일이 지났는지로 '마감' 탭을 가른다
+        h = render([N("a", close=None, open_="2026-12-03 12:00")], {}, [], GEN)
+        self.assertEqual(data_of(h)["rows"][0]["open"], "2026-12-03 12:00")
+        self.assertIn("r.close ? pdt(r.close) < now : (r.open && pdt(r.open) < now)", h)
+
     def test_explains_nationwide_region(self):
         h = render([], {}, [], GEN)
         self.assertIn("전국 기관의 광고대행", h)

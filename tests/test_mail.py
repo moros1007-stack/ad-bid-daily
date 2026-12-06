@@ -32,6 +32,12 @@ class PickTest(unittest.TestCase):
         self.assertEqual([n.uid for n in new], ["new1", "new2"])  # 마감 빠른 순, 마감 미정은 뒤
         self.assertEqual([n.uid for n in soon], ["soon"])         # 오늘 신규는 임박 목록에서 뺌
 
+    def test_no_close_but_already_opened_is_not_active(self):
+        # 나라장터가 마감일 없이 개찰일만 준 공고(12/6 실데이터): 개찰이 지났으면 끝난 공고다
+        rows = [N("gone", close=None, open_="2026-12-03 12:00"), N("open", close=None, open_="2026-12-10 12:00")]
+        new, soon = mail.pick(rows, NOW)
+        self.assertEqual([n.uid for n in new], ["open"])
+
     def test_new_closing_soon_not_repeated(self):
         new, soon = mail.pick([N("x", close="2026-12-08 10:00")], NOW)
         self.assertEqual(([n.uid for n in new], soon), (["x"], []))

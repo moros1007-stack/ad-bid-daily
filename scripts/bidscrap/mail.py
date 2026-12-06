@@ -22,7 +22,8 @@ def _md(d: datetime) -> str:
 
 
 def _active(n: Notice, now: datetime) -> bool:
-    c = _dt(n.close)
+    """마감일이 없으면 개찰일로 판단한다(나라장터가 마감일 없이 개찰일만 주는 공고가 있음)."""
+    c = _dt(n.close) or _dt(n.open_)
     return not n.suspect and n.status != "취소" and (c is None or c >= now)
 
 

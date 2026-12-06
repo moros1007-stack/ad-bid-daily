@@ -158,7 +158,7 @@ const dayDiff = s => { const d = pdt(s); if (!d) return null; return Math.round(
 const key = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const WD = ['일','월','화','수','목','금','토'];
 const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(1).replace(/\.0$/,'') + '억' : Math.round(v/1e4).toLocaleString('ko-KR') + '만';
-const isClosed = r => r.status === '취소' || (r.close && pdt(r.close) < now);
+const isClosed = r => r.status === '취소' || (r.close ? pdt(r.close) < now : (r.open && pdt(r.open) < now));
 const tabOf = r => r.suspect ? 'suspect' : isClosed(r) ? 'closed' : r.source === '누리장터' ? 'private' : 'open';
 const st = {tab:'open', day:'', region:'', media:'', kind:'', q:''};
 
@@ -242,7 +242,7 @@ def _safe_url(u: str) -> str:
 def _row(n: Notice, gen_day: str) -> dict:
     return {
         "uid": n.uid, "title": n.title, "org": n.org, "region": n.region, "media": n.media, "kind": n.kind,
-        "price": n.price, "close": n.close, "posted": n.posted, "status": n.status, "qual": n.qual,
+        "price": n.price, "close": n.close, "open": n.open_, "posted": n.posted, "status": n.status, "qual": n.qual,
         "source": n.source, "url": _safe_url(n.url), "new": n.first_seen == gen_day, "suspect": n.suspect,
     }
 
