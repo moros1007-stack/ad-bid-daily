@@ -59,8 +59,7 @@ jobs:
           import json, os
           s = json.load(open("out/status.json", encoding="utf-8"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write("status=" + json.dumps(s["status"], ensure_ascii=False) + "
-")
+              f.write("status=" + json.dumps(s["status"], ensure_ascii=False) + chr(10))
           c = s["counts"]
           print(f"::notice title=수집 결과::전체 {c['total']}건, 오늘 신규 {c['new']}건")
           for name, v in s["status"].items():
