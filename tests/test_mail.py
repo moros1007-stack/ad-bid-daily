@@ -110,9 +110,12 @@ class SendMailTest(unittest.TestCase):
     def test_sends_with_settings(self):
         env = {"MAIL_USER": "sender@example.com", "MAIL_APP_PASSWORD": "pw", "MAIL_TO": " a@example.com, b@example.com ;c@example.com ",
                "PAGE_URL": PAGE, "STATUS_JSON": '{"나라장터": "정상"}'}
-        with contextlib.redirect_stdout(io.StringIO()):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
             rc = send_mail.main(environ=env, smtp_factory=FakeSMTP, now=NOW, notices=ROWS)
         self.assertEqual(rc, 0)
+        self.assertIn("::notice title=메일::메일 발송 완료: 받는 사람 3명", out.getvalue())  # 실행 화면에서 확인 가능
+        self.assertNotIn("a@example.com", out.getvalue())  # 주소는 기록에 남기지 않음
         host, port, login, msg = FakeSMTP.sent[0]
         self.assertEqual((host, port, login), ("smtp.gmail.com", 465, ("sender@example.com", "pw")))
         self.assertEqual(msg["From"], "광고 공공입찰 데일리 <sender@example.com>")

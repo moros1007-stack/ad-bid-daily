@@ -53,7 +53,7 @@ def main(environ=None, smtp_factory=smtplib.SMTP_SSL, now: datetime | None = Non
     except Exception as e:  # 받는 사람 주소 등은 기록에 남기지 않음
         print(f"::error title=메일::발송 실패 ({type(e).__name__})")
         return 1
-    print(f"메일 발송 완료: 받는 사람 {len(to)}명 · {msg['Subject']}")
+    print(f"::notice title=메일::메일 발송 완료: 받는 사람 {len(to)}명 · {msg['Subject']}")
     return 0
 
 
