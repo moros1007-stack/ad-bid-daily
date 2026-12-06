@@ -28,6 +28,8 @@ jobs:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # 예전 실행을 '다시 실행'해도 항상 최신 기록에서 시작
 
       - uses: actions/setup-python@v6
         with:
@@ -67,11 +69,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/notices.json data/state.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "데이터 갱신 $(date +%F)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # 이번 실행 결과로 기록 파일을 통째로 덮어씀(줄 단위 병합으로 JSON이 섞이지 않게)
+          cp data/notices.json data/state.json "$RUNNER_TEMP"/
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp "$RUNNER_TEMP"/notices.json "$RUNNER_TEMP"/state.json data/
+            git add data/notices.json data/state.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "데이터 갱신 $(date +%F)"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
 
       - name: 게시 파일 준비
         run: |
