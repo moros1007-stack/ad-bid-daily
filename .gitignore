@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# 내부 문서(설계·계획·원장·민간입찰 확보방안)는 공개 저장소에 올리지 않음
+docs/
+# 실행할 때마다 새로 만드는 파일
+out/
+site/
+data/sample.json
+# PC 예약 작업 전용 설정
+config/publish.json

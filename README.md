@@ -1,0 +1,31 @@
+# 광고 공공입찰 데일리
+
+서울·6개 광역시·세종의 옥외·방송·모바일 광고 입찰공고를 매일 모아 한 페이지로 보여 줍니다.
+민간 입찰(누리장터)은 전국을 따로 모읍니다.
+
+- 출처: 나라장터, 온비드, 누리장터(공공데이터포털 API), 서울·부산·대전교통공사 입찰 게시판
+- 갱신: 매일 06:30(한국시간) GitHub Actions가 수집 → 페이지 생성 → GitHub Pages 게시
+- 페이지 주소: 저장소 **Settings → Pages** 상단에 표시됩니다.
+
+## 처음 설정 (한 번만)
+
+1. **Settings → Secrets and variables → Actions → New repository secret**
+   - Name: `DATA_GO_KR_KEY`
+   - Secret: 공공데이터포털 일반 인증키(Decoding)
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**
+
+## 운영
+
+- 바로 실행: **Actions → 광고 공공입찰 데일리 → Run workflow**
+- 키워드 조정: `config/keywords.json`, 지역: `config/regions.json`
+- 누적 기록(`data/`)은 실행할 때마다 자동으로 저장됩니다.
+- 모든 출처가 실패한 날은 실행이 '실패'로 표시되고 GitHub가 저장소 주인에게 메일을 보냅니다.
+- 교통공사 게시판은 보조 출처입니다(같은 공고가 온비드에도 올라옴). 접속이 안 되면 주황색 '미수집'으로 표시됩니다.
+
+## 로컬 실행
+
+```
+python scripts/run_daily.py            # 매일 실행 (최근 3일 재조회)
+python scripts/run_daily.py --init     # 첫 적재 (최근 60일)
+python -m unittest discover -s tests -t .
+```

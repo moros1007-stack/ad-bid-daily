@@ -1,0 +1,12 @@
+[
+  {"name": "대구교통공사 광고 입찰공고 (자동 수집 불가)", "url": "https://www.dtro.or.kr/index.do?menu_id=00000525"},
+  {"name": "인천교통공사 입찰공고 (나라장터 연결)", "url": "https://www.ictr.or.kr/main/board/bidding/announce.jsp"},
+  {"name": "인천교통공사 광고·임대 계약현황 (계약 만료 → 재입찰 예상)", "url": "https://www.ictr.or.kr/main/board/ad_status.jsp"},
+  {"name": "광주교통공사 입찰공고 (광고는 온비드)", "url": "https://www.grtc.co.kr/subway/contents/announcementBid"},
+  {"name": "대전교통공사 광고계약 현황", "url": "https://www.djtc.kr/kor/adList.do?menuIdx=703"},
+  {"name": "서울교통공사 광고 입찰공고", "url": "http://www.seoulmetro.co.kr/kr/noticeList.do?menuIdx=419&tender_kind=4"},
+  {"name": "부산교통공사 임대/광고 입찰공고", "url": "https://www.humetro.busan.kr/homepage/default/Ipchal/list.do?menu_no=100104060401"},
+  {"name": "나라장터", "url": "https://www.g2b.go.kr/"},
+  {"name": "온비드", "url": "https://www.onbid.co.kr/"},
+  {"name": "누리장터 (민간 입찰)", "url": "https://nuri.g2b.go.kr/"}
+]

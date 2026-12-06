@@ -1,0 +1,3 @@
+{"response":{"header":{"resultCode":"00","resultMsg":"정상"},"body":{"items":[
+{"bidNtceNo":"R26BK00000001","bidNtceOrd":"01","ntceKindNm":"변경공고","bidNtceNm":"2027년 서울시 시정홍보 옥외전광판 광고 송출 대행","ntceInsttNm":"서울특별시","dminsttNm":"서울특별시 홍보기획관","bidNtceDt":"2026-12-03 10:00:00","bidClseDt":"2026-12-15 10:00:00","opengDt":"2026-12-15 11:00:00","presmptPrce":"88000000","bidNtceDtlUrl":"https://www.g2b.go.kr/x1b","cntrctCnclsMthdNm":"제한경쟁"}
+],"numOfRows":100,"pageNo":1,"totalCount":1}}}

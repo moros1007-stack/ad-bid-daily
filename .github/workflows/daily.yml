@@ -1,0 +1,81 @@
+name: 광고 공공입찰 데일리
+
+on:
+  schedule:
+    - cron: "30 21 * * *"   # 매일 06:30 한국시간 (= 21:30 UTC). GitHub 사정으로 10~30분 늦어질 수 있음
+  workflow_dispatch:         # Actions 탭에서 'Run workflow'로 바로 실행
+  push:
+    branches: [main]
+    paths-ignore: ["data/**", "README.md"]
+
+permissions:
+  contents: write   # 누적 기록(data/) 저장
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: Asia/Seoul
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: 테스트 (코드가 바뀐 경우만)
+        if: github.event_name != 'schedule'
+        run: python -m unittest discover -s tests -t .
+
+      - name: 수집·페이지 생성
+        id: run
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          set +e
+          python scripts/run_daily.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 0 = 정상·일부 실패, 2 = 모든 출처 실패(페이지는 만들어짐). 그 밖은 프로그램 오류 → 게시하지 않음
+          if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
+
+      - name: 누적 기록 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notices.json data/state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "데이터 갱신 $(date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: 게시 파일 준비
+        run: |
+          mkdir -p site
+          cp out/index.html out/status.json site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: 모든 출처 실패 알림
+        if: steps.run.outputs.code == '2'
+        run: |
+          echo "::error::모든 출처 수집 실패 — 페이지의 출처 칩과 status.json을 확인하세요"
+          exit 1
