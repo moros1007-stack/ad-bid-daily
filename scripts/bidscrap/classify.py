@@ -73,6 +73,17 @@ def region_of(org: str, demand_org: str, title: str, cfg: dict) -> str | None:
     return _match_region(title, cfg)
 
 
+def _national(n: Notice, text: str, cfg: dict) -> str | None:
+    """지역이 안 잡히는 전국 기관의 광고대행 공고 → '전국'. 다른 시·도 기관·제목이거나 대행 단어가 없으면 버린다.
+    조달청이 대신 낸 공고는 지방조달청 이름(예: 강원지방조달청) 대신 수요기관을 본다."""
+    owner = n.demand_org if "조달청" in (n.org or "") else f"{n.org or ''} {n.demand_org or ''}"
+    if any((owner or "").strip().startswith(p) for p in cfg.get("non_target_prefixes", [])):
+        return None
+    if any(w in f"{owner} {text}" for w in cfg.get("other_region_words", [])):
+        return None
+    return "전국" if _any(cfg.get("national_words", []), text) else None
+
+
 def _media(text: str, cfg: dict) -> list[str]:
     amb, co = set(cfg["ambiguous"]), cfg["cooccur"]
     out = []
@@ -126,7 +137,7 @@ def classify(n: Notice, cfg: dict) -> Notice | None:
         return _lease_rule(n, text, cfg)
     if not (has_core or has_conc or is_transit):
         return None
-    region = region_of(n.org, n.demand_org, text, cfg)
+    region = region_of(n.org, n.demand_org, text, cfg) or (None if is_transit else _national(n, text, cfg))
     if not region:
         return None
     preset = n.kind if is_transit else None

@@ -39,6 +39,11 @@ class RenderTest(unittest.TestCase):
     def test_noindex(self):
         self.assertIn('<meta name="robots" content="noindex, nofollow">', render([], {}, [], GEN))
 
+    def test_explains_nationwide_region(self):
+        h = render([], {}, [], GEN)
+        self.assertIn("전국 기관의 광고대행", h)
+        self.assertIn("'전국'은", h)
+
     def test_uncollected_source_is_warning_not_failure(self):
         h = render([], {"서울교통공사": "미수집: timed out", "온비드": "정상"}, [], GEN)
         self.assertIn('class="chip warn"', h)

@@ -60,3 +60,48 @@ class RealOnbidTitlesTest(unittest.TestCase):
             r = _c(_N(uid="onbid:x", source="온비드", no="x", title=t, org=o, url="u"), cfg)
             self.assertIsNotNone(r, t)
             self.assertEqual((r.region, r.media), (reg, ["옥외"]), t)
+
+
+class NationalAdTest(unittest.TestCase):
+    """2026-12-06: 지역이 안 잡히는 전국 기관의 광고대행 공고(60일 실데이터 제목)는 '전국'으로 살린다."""
+    def test_national_agency_ad_service_is_nationwide(self):
+        cases = [("2027년 한국전력공사 종합광고대행사 선정", "한국언론진흥재단", ""),
+                 ("2027학년도 입시 홍보를 위한 지하철 광고 대행", "명지전문대학", ""),
+                 ("2027년 전광판 국가광고 표출 지원 사업 용역", "조달청", "문화체육관광부"),
+                 ("2027년 과학기술정보통신부 종합광고홍보협력사 선정", "한국언론진흥재단", ""),
+                 ("2027년 상반기 정부광고 온라인 키워드광고 협력업체 선정", "한국언론진흥재단", "")]
+        for t, o, d in cases:
+            r = classify(N(t, o, demand=d), CFG)
+            self.assertIsNotNone(r, t)
+            self.assertEqual((r.region, r.kind, r.suspect), ("전국", "대행 용역", False), t)
+
+    def test_procurement_office_region_does_not_block(self):
+        # 조달청 강원지방조달청이 대신 낸 공고: 실제 발주처(한국도로교통공단)로 판단한다
+        r = classify(N("2027년도 교통안전 온라인 매체 운영 대행", "조달청 강원지방조달청", demand="한국도로교통공단"), CFG)
+        self.assertIsNotNone(r)
+        self.assertEqual(r.region, "전국")
+
+    def test_other_region_stays_out(self):
+        cases = [("수원시 옥외광고물 특정구역 지정 · 관리 계획 수립 학술용역", "경기도 수원시"),
+                 ("2027년 전북특별자치도 광고․홍보 컨설팅", "한국언론진흥재단"),
+                 ("2027년 상반기 정부광고4팀(광주·전라·제주·강원권역) 온라인 협력업체 선정", "한국언론진흥재단"),
+                 ("교암리 공공 옥외광고 및 경관개선 통로암거 벽화 조성 용역", "강원특별자치도 고성군")]
+        for t, o in cases:
+            self.assertIsNone(classify(N(t, o), CFG), t)
+
+    def test_not_ad_agency_work_stays_out(self):
+        cases = [("인터넷 불편광고 금지행위 모니터링", "사단법인 한국정보통신진흥협회"),
+                 ("본사 로비 LED전광판 구매", "한국전력거래소"),
+                 ("2027년 산업방송 채널i 송출대행 및 분배망 사업자 선정", "(재)한국산업기술문화재단"),
+                 ("2027년 정부광고 트렌드 리포트 제작 용역", "한국언론진흥재단")]
+        for t, o in cases:
+            self.assertIsNone(classify(N(t, o), CFG), t)
+
+    def test_suspect_rule_unchanged(self):
+        r = classify(N("제4회 전국동시조합장선거 방송광고 및 선거정보영상 제작", "중앙선거관리위원회"), CFG)
+        self.assertIsNotNone(r)
+        self.assertEqual(r.region, "전국"); self.assertTrue(r.suspect)
+
+    def test_transit_and_private_unchanged(self):
+        r = classify(N("광고 대행 입찰", "어느 교통공사", source="서울교통공사"), CFG)
+        self.assertIsNone(r)  # 교통공사 게시판은 지역이 안 잡히면 지금처럼 버린다
