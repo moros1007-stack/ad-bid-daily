@@ -18,12 +18,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      code: ${{ steps.run.outputs.code }}
     env:
       TZ: Asia/Seoul
       PYTHONUTF8: "1"
@@ -50,6 +49,20 @@ jobs:
           # 0 = 정상·일부 실패, 2 = 모든 출처 실패(페이지는 만들어짐). 그 밖은 프로그램 오류 → 게시하지 않음
           if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
 
+      - name: 출처별 상태
+        run: |
+          python - <<'PY'
+          import json
+          s = json.load(open("out/status.json", encoding="utf-8"))
+          c = s["counts"]
+          print(f"::notice title=수집 결과::전체 {c['total']}건, 오늘 신규 {c['new']}건")
+          for name, v in s["status"].items():
+              if v != "정상":
+                  print(f"::warning title={name}::{v}")
+          for w in s.get("warnings", []):
+              print(f"::warning title=데이터 경고::{w}")
+          PY
+
       - name: 누적 기록 저장
         run: |
           git config user.name "github-actions[bot]"
@@ -71,11 +84,18 @@ jobs:
         with:
           path: site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
 
       - name: 모든 출처 실패 알림
-        if: steps.run.outputs.code == '2'
+        if: needs.build.outputs.code == '2'
         run: |
           echo "::error::모든 출처 수집 실패 — 페이지의 출처 칩과 status.json을 확인하세요"
           exit 1
