@@ -13,6 +13,12 @@
    - Name: `DATA_GO_KR_KEY`
    - Secret: 공공데이터포털 일반 인증키(Decoding)
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions**
+3. (메일 받기) 같은 Secrets 화면에 세 개를 더 등록합니다. 없으면 메일은 건너뜁니다.
+   - `MAIL_USER`: 보내는 Gmail 주소
+   - `MAIL_APP_PASSWORD`: Gmail 앱 비밀번호(Google 계정 → 보안 → 2단계 인증 → 앱 비밀번호)
+   - `MAIL_TO`: 받는 사람, 여러 명이면 쉼표로 구분
+
+매일 실행과 'Run workflow' 때 메일이 갑니다(오늘 신규 + 3일 안에 마감). 코드만 바꿔 올릴 때는 보내지 않습니다.
 
 ## 운영
 

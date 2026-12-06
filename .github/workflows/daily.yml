@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       code: ${{ steps.run.outputs.code }}
+      status: ${{ steps.status.outputs.status }}
     env:
       TZ: Asia/Seoul
       PYTHONUTF8: "1"
@@ -52,10 +53,14 @@ jobs:
           if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
 
       - name: 출처별 상태
+        id: status
         run: |
           python - <<'PY'
-          import json
+          import json, os
           s = json.load(open("out/status.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("status=" + json.dumps(s["status"], ensure_ascii=False) + "
+")
           c = s["counts"]
           print(f"::notice title=수집 결과::전체 {c['total']}건, 오늘 신규 {c['new']}건")
           for name, v in s["status"].items():
@@ -97,6 +102,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      page_url: ${{ steps.deploy.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -104,8 +111,38 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
 
+  mail:
+    needs: [build, deploy]
+    if: github.event_name != 'push'   # 매일 실행과 'Run workflow' 때만 발송 (코드 수정 때는 안 보냄)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Seoul
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # 방금 저장된 누적 기록
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: 메일 발송
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          STATUS_JSON: ${{ needs.build.outputs.status }}
+        run: python scripts/send_mail.py
+
+  alert:
+    needs: build
+    if: needs.build.outputs.code == '2'
+    runs-on: ubuntu-latest
+    steps:
       - name: 모든 출처 실패 알림
-        if: needs.build.outputs.code == '2'
         run: |
           echo "::error::모든 출처 수집 실패 — 페이지의 출처 칩과 status.json을 확인하세요"
           exit 1
