@@ -2,7 +2,9 @@ name: 광고 공공입찰 데일리
 
 on:
   schedule:
-    - cron: "30 21 * * *"   # 매일 06:30 한국시간 (= 21:30 UTC). GitHub 사정으로 10~30분 늦어질 수 있음
+    # GitHub 예약 실행은 몇 시간씩 늦거나 빠지는 일이 있어 한국시간 05:23~15:23 매시간 예약해 두고,
+    # 그날 가장 먼저 도착한 실행만 수집·게시·메일을 한다(나머지는 gate에서 바로 끝남, scripts/gate.py)
+    - cron: "23 20-23,0-6 * * *"   # UTC 20~23시·0~6시 = 한국시간 05~15시
   workflow_dispatch:         # Actions 탭에서 'Run workflow'로 바로 실행
   push:
     branches: [main]
@@ -12,13 +14,32 @@ permissions:
   contents: write   # 누적 기록(data/) 저장
   pages: write
   id-token: write
+  actions: read     # 오늘 이미 보낸 예약 실행이 있는지 확인(gate)
 
 concurrency:
   group: daily
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: 하루 한 번 확인
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: "1"
+        run: python3 scripts/gate.py
+
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
