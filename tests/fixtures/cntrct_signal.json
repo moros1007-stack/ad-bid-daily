@@ -1,0 +1,6 @@
+{"response": {"header": {"resultCode": "00", "resultMsg": "정상"}, "body": {"items": [
+ {"untyCntrctNo": "R26TE00000001", "cntrctNm": "동대구역 역사 출입구 상단 대형조명광고 적정 광고대행료 산정 외 2건 원가조사용역", "cntrctCnclsDate": "2026-12-07", "thtmCntrctAmt": "3300000", "totCntrctAmt": "0", "cntrctInsttNm": "대구교통공사", "corpList": "[1^주계약업체^단독^영남대학교산학협력단^대표^대한민국^100^영남대학교산학협력단^^0000000000]", "cntrctDtlInfoUrl": "https://www.g2b.go.kr/link/x1"},
+ {"untyCntrctNo": "R26TE00000002", "cntrctNm": "2026년 온라인 홍보 매체 운영 용역", "cntrctCnclsDate": "2026-12-07", "thtmCntrctAmt": "30000000", "cntrctInsttNm": "어느 재단", "corpList": "", "cntrctDtlInfoUrl": "https://www.g2b.go.kr/link/x2"},
+ {"untyCntrctNo": "R26TE00000003", "cntrctNm": "2027년 정선군 LED 전광판 유지보수 원가계산용역", "cntrctCnclsDate": "2026-12-07", "thtmCntrctAmt": "1980000", "cntrctInsttNm": "강원특별자치도 정선군", "corpList": "", "cntrctDtlInfoUrl": "https://www.g2b.go.kr/link/x3"},
+ {"untyCntrctNo": "R26TE00000004", "cntrctNm": "동대구역 역사 출입구 상단 대형조명광고  적정 광고대행료 산정 외 2건 원가조사용역", "cntrctCnclsDate": "2026-12-08", "thtmCntrctAmt": "3300000", "cntrctInsttNm": "대구교통공사", "corpList": "[1^주계약업체^단독^영남대학교산학협력단^대표^대한민국^100^영남대학교산학협력단^^0000000000]", "cntrctDtlInfoUrl": "javascript:alert(1)"}
+], "numOfRows": 100, "pageNo": 1, "totalCount": 4}}}

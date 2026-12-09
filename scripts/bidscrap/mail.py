@@ -1,4 +1,4 @@
-"""매일 아침 메일 본문: 오늘 신규 + 3일 안 마감 + 수집 문제."""
+"""매일 아침 메일 본문: 오늘 신규 + 3일 안 마감 + 재입찰 예고(새로 잡힌 원가조사 계약) + 수집 문제."""
 from __future__ import annotations
 import html
 from datetime import datetime
@@ -73,20 +73,39 @@ def _safe(u: str) -> str:
     return u if isinstance(u, str) and u.lower().startswith(("http://", "https://")) else ""
 
 
-def _text(new, soon, problems, now, page_url) -> str:
+SIG_NOTE = "광고 사업권을 다시 입찰하기 전에 기관이 적정 광고료를 산정하는 계약입니다. 2025~2026년 사례에서는 이 계약 뒤 2~6주 안에 온비드 개찰이 있었습니다."
+
+
+def _sig_md(s: dict) -> str:
+    d = (s.get("date") or "")[:10]
+    try:
+        return _md(datetime.strptime(d, "%Y-%m-%d"))
+    except ValueError:
+        return d or "날짜 미상"
+
+
+def _sig_meta(s: dict) -> str:
+    parts = [s.get("org"), f"계약 {_sig_md(s)}", _won(s.get("amount")) if s.get("amount") else "", s.get("who")]
+    return " · ".join(p for p in parts if p)
+
+
+def _text(new, soon, problems, now, page_url, sig=()) -> str:
     def rows(ns):
         return "\n".join(f"[{_dday(n, now)}] {('[' + _tag(n) + '] ') if _tag(n) else ''}{n.title}\n"
                          f"    {_meta(n)}\n    {_safe(n.url)}" for n in ns)
     out = [f"광고 공공입찰 데일리 — {_md(now)} {now:%H:%M} 기준", f"전체 보기: {page_url}", "",
            f"■ 오늘 새로 올라온 공고 {len(new)}건", rows(new) or "오늘 새로 올라온 공고가 없습니다.", "",
            f"■ 3일 안에 마감 {len(soon)}건", rows(soon) or "3일 안에 마감되는 공고가 없습니다."]
+    if sig:
+        out += ["", f"■ 재입찰 예고(원가조사 계약) {len(sig)}건", SIG_NOTE]
+        out += ["\n    ".join([f"[원가조사] {s.get('title')}", _sig_meta(s), _safe(s.get("url"))]) for s in sig]
     if problems:
         out += ["", "■ 수집 문제"] + [f"{k}: {v}" for k, v in problems]
     out += ["", "제외 의심 공고와 지역·매체별 보기는 페이지에서 확인하세요."]
     return "\n".join(out) + "\n"
 
 
-def _html(new, soon, problems, now, page_url) -> str:
+def _html(new, soon, problems, now, page_url, sig=()) -> str:
     e = html.escape
 
     def row(n):
@@ -106,6 +125,21 @@ def _html(new, soon, problems, now, page_url) -> str:
                 f'{"".join(row(n) for n in ns)}</table>') if ns else f'<p style="color:#4b5d72">{empty}</p>'
         return f'<h2 style="font-size:17px;margin:24px 0 4px">{head} {len(ns)}건</h2>{body}'
 
+    def sig_section():
+        if not sig:
+            return ""
+        td = 'padding:10px 0;border-bottom:1px solid #e3ebf2;vertical-align:top'
+        rows_ = []
+        for s in sig:
+            url = _safe(s.get("url"))
+            t = e(s.get("title") or "")
+            t = f'<a href="{e(url, quote=True)}" style="color:#10223a;font-weight:700;text-decoration:none">{t}</a>' if url else f'<b>{t}</b>'
+            rows_.append(f'<tr><td width="60" style="{td};font-weight:700;color:#0b6fa8;white-space:nowrap">예고</td>'
+                         f'<td style="{td}">{t}<div style="color:#4b5d72;font-size:13px;margin-top:2px">{e(_sig_meta(s))}</div></td></tr>')
+        return (f'<h2 style="font-size:17px;margin:24px 0 4px">재입찰 예고(원가조사 계약) {len(sig)}건</h2>'
+                f'<p style="color:#4b5d72;font-size:13px;margin:0 0 4px">{e(SIG_NOTE)}</p>'
+                f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">{"".join(rows_)}</table>')
+
     prob = ""
     if problems:
         prob = ('<h2 style="font-size:17px;margin:24px 0 4px">수집 문제</h2><ul style="color:#c4221b;padding-left:18px">'
@@ -119,15 +153,19 @@ def _html(new, soon, problems, now, page_url) -> str:
             f'<a href="{link}" style="display:inline-block;margin-top:10px;background:#0b1d33;color:#ffffff;border-radius:6px;padding:7px 14px;text-decoration:none;font-weight:700">전체 페이지 열기</a></div>'
             f'{section("오늘 새로 올라온 공고", new, "오늘 새로 올라온 공고가 없습니다.")}'
             f'{section("3일 안에 마감", soon, "3일 안에 마감되는 공고가 없습니다.")}'
-            f'{prob}<p style="color:#4b5d72;font-size:13px;margin-top:24px">제외 의심 공고와 지역·매체별 보기는 '
+            f'{sig_section()}{prob}<p style="color:#4b5d72;font-size:13px;margin-top:24px">제외 의심 공고와 지역·매체별 보기는 '
             f'<a href="{link}">페이지</a>에서 확인하세요.</p></div></body></html>')
 
 
-def build(notices: list[Notice], status: dict[str, str], now: datetime, page_url: str) -> EmailMessage:
+def build(notices: list[Notice], status: dict[str, str], now: datetime, page_url: str,
+          signals=None) -> EmailMessage:
+    """signals: 오늘 새로 잡힌 재입찰 예고(원가조사 계약) 목록. 없으면 그 칸을 빼고 제목도 그대로."""
     new, soon = pick(notices, now)
+    sig = list(signals or [])
     problems = [(k, v) for k, v in status.items() if v != "정상"]
     msg = EmailMessage()
-    msg["Subject"] = f"[광고입찰] {_md(now)} 신규 {len(new)}건 · {SOON_DAYS}일 내 마감 {len(soon)}건"
-    msg.set_content(_text(new, soon, problems, now, page_url))
-    msg.add_alternative(_html(new, soon, problems, now, page_url), subtype="html")
+    msg["Subject"] = (f"[광고입찰] {_md(now)} 신규 {len(new)}건 · {SOON_DAYS}일 내 마감 {len(soon)}건"
+                      + (f" · 재입찰 예고 {len(sig)}건" if sig else ""))
+    msg.set_content(_text(new, soon, problems, now, page_url, sig))
+    msg.add_alternative(_html(new, soon, problems, now, page_url, sig), subtype="html")
     return msg

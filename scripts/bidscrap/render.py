@@ -89,6 +89,11 @@ td.t a:hover{text-decoration:underline}
 .links ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 24px}
 .links a{color:var(--ink);display:inline-block;padding:8px 0}
 .note{font-size:14px;color:var(--mute);margin:14px 0 0}
+.sig{list-style:none;padding:0;margin:0}
+.sig li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sig a{color:var(--ink);font-weight:700;text-decoration:none}
+.sig a:hover{text-decoration:underline}
+.sig .lead{font-size:15px;color:var(--mute);margin:0 0 8px;max-width:72ch}
 @media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}.days{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:600px){.tabs{width:100%}.tabs button{flex:1 1 auto;white-space:nowrap;padding:0 8px;font-size:14px}.figs{gap:8px}.fig1{padding:10px}.day{min-height:78px;padding:6px 4px}.day strong{font-size:15px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.c1{grid-row:1/span 5}.stack td:not(.c1){grid-column:2}.stack td.hide-s,.stack td.none{display:none}.stack td.num{text-align:left}.stack td.mk .org{display:inline;margin-left:6px}.stack td.num::before{content:'추정가격 ';color:var(--mute);font-size:13px}.stack td.nw::before{content:'마감 ';color:var(--mute);font-size:13px}.stack td.src::before{content:'출처 '}}
 @media(prefers-reduced-motion:no-preference){.day{transition:border-color .15s}}
@@ -138,7 +143,7 @@ td.t a:hover{text-decoration:underline}
 <p class="empty" id="empty" hidden>조건에 맞는 공고가 없습니다.</p>
 </div>
 </section>
-<section class="band links">
+__SIG__<section class="band links">
 <div class="wrap">
 <h2>직접 확인</h2>
 <ul>__LINKS__</ul>
@@ -247,8 +252,31 @@ def _row(n: Notice, gen_day: str) -> dict:
     }
 
 
+def _signals_html(signals: list[dict], gen_day: str) -> str:
+    """재입찰 예고(원가조사 계약) 칸. 최근 90일 건이 없으면 칸을 그리지 않는다."""
+    if not signals:
+        return ""
+    e = html.escape
+    items = []
+    for s in signals:
+        d = (s.get("date") or "")[:10]
+        md = f"{int(d[5:7])}.{int(d[8:10])}" if len(d) == 10 else "-"
+        url = _safe_url(s.get("url", ""))
+        t = e(s.get("title") or "")
+        t = f'<a href="{e(url)}" target="_blank" rel="noopener">{t}</a>' if url else f"<b>{t}</b>"
+        amt = s.get("amount")
+        money = "" if not amt else (f"{amt / 1e8:.1f}".rstrip("0").rstrip(".") + "억" if amt >= 1e8 else f"{round(amt / 1e4):,}만")
+        meta = " · ".join(x for x in [s.get("org"), money, s.get("who")] if x)
+        badge = '<span class="b new">NEW</span>' if s.get("first_seen") == gen_day else ""
+        items.append(f'<li><span class="dd">{md}</span><div>{t}{badge}<div class="org">{e(meta)}</div></div></li>')
+    return ('<section class="band" style="padding-top:0"><div class="wrap"><h2>재입찰 예고 — 원가조사 계약</h2>'
+            '<p class="lead">광고 사업권을 다시 입찰하기 전에 기관이 적정 광고료를 산정하는 계약입니다(나라장터 계약정보, 최근 90일). '
+            '2025~2026년 사례에서는 이 계약 뒤 2~6주 안에 온비드 개찰이 있었습니다. 날짜는 계약일입니다.</p>'
+            f'<ul class="sig">{"".join(items)}</ul></div></section>')
+
+
 def render(notices: list[Notice], status: dict[str, str], links: list[dict], generated_at: datetime,
-           note: str = "") -> str:
+           note: str = "", signals: list[dict] | None = None) -> str:
     gen = generated_at.strftime("%Y-%m-%d %H:%M")
     data = {"generated_at": gen, "rows": [_row(n, generated_at.date().isoformat()) for n in notices]}
     js = json.dumps(data, ensure_ascii=False).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
@@ -261,4 +289,5 @@ def render(notices: list[Notice], status: dict[str, str], links: list[dict], gen
         f'<li><a href="{html.escape(_safe_url(l.get("url", "")))}" target="_blank" rel="noopener">'
         f'{html.escape(l.get("name", ""))}</a></li>' for l in links)
     return (TEMPLATE.replace("__GEN__", gen).replace("__CHIPS__", chips).replace("__LINKS__", lis)
-            .replace("__NOTE__", html.escape(note) + (" " if note else "")).replace("__DATA__", js))
+            .replace("__NOTE__", html.escape(note) + (" " if note else ""))
+            .replace("__SIG__", _signals_html(signals or [], generated_at.date().isoformat())).replace("__DATA__", js))

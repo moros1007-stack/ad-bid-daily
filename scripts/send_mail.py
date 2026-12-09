@@ -18,14 +18,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from bidscrap import mail, store  # noqa: E402
+from bidscrap import mail, signals as sg, store  # noqa: E402
 from bidscrap.model import kst_now  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main(environ=None, smtp_factory=smtplib.SMTP_SSL, now: datetime | None = None, notices=None,
-         root: Path = ROOT) -> int:
+         root: Path = ROOT, signals=None) -> int:
     env = os.environ if environ is None else environ
     user = (env.get("MAIL_USER") or "").strip()
     pw = (env.get("MAIL_APP_PASSWORD") or "").replace(" ", "").strip()
@@ -40,7 +40,10 @@ def main(environ=None, smtp_factory=smtplib.SMTP_SSL, now: datetime | None = Non
         status = json.loads(env.get("STATUS_JSON") or "{}")
     except ValueError:
         status = {}
-    msg = mail.build(notices, status if isinstance(status, dict) else {}, now or kst_now(), env.get("PAGE_URL") or "")
+    now = now or kst_now()
+    if signals is None:
+        signals = sg.new_today(sg.load(root / "data" / "signals.json"), now.date())
+    msg = mail.build(notices, status if isinstance(status, dict) else {}, now, env.get("PAGE_URL") or "", signals=signals)
     msg["From"] = f"광고 공공입찰 데일리 <{user}>"
     msg["To"] = ", ".join(to)
     try:
