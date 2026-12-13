@@ -1311,29 +1311,6 @@
   "suspect": false,
   "first_seen": "2026-12-06"
  },
- "g2b:R26BK01814941": {
-  "uid": "g2b:R26BK01814941",
-  "source": "나라장터",
-  "no": "R26BK01814941",
-  "title": "문화체육본부 시립체육시설 2027년 광고사용료 원가조사 용역",
-  "org": "서울시설공단",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01814941&bidPbancOrd=001",
-  "ord": 1,
-  "demand_org": "서울시설공단",
-  "posted": "2026-11-11 15:31",
-  "close": "2026-11-12 10:00",
-  "open_": "2026-11-12 11:00",
-  "price": 9000000,
-  "qual": "지역제한(본사또는참여지사소재지), 업종제한, 수의계약",
-  "status": "취소",
-  "region": "서울",
-  "media": [
-   "기타"
-  ],
-  "kind": "대행 용역",
-  "suspect": true,
-  "first_seen": "2026-12-06"
- },
  "g2b:R26BK01811720": {
   "uid": "g2b:R26BK01811720",
   "source": "나라장터",
