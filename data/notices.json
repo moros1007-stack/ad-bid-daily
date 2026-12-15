@@ -3751,5 +3751,28 @@
   "kind": "사업권",
   "suspect": false,
   "first_seen": "2026-12-14"
+ },
+ "seoul:41185": {
+  "uid": "seoul:41185",
+  "source": "서울교통공사",
+  "no": "제2026-912-04호",
+  "title": "[2차감액] 9호선(언주~중앙보훈병원) 역사 광고대행(공유재산 사용 수익허가)",
+  "org": "서울교통공사",
+  "url": "http://www.seoulmetro.co.kr/kr/noticeView.do?menuIdx=419&tender_seq=41185&tender_kind=4",
+  "ord": 0,
+  "demand_org": "",
+  "posted": null,
+  "close": "2026-12-21 16:00",
+  "open_": "2026-12-22 00:00",
+  "price": null,
+  "qual": "일반경쟁, 총액입찰, 전자입찰",
+  "status": "정상",
+  "region": "서울",
+  "media": [
+   "옥외"
+  ],
+  "kind": "사업권",
+  "suspect": false,
+  "first_seen": "2026-12-15"
  }
 }
