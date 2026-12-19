@@ -1357,29 +1357,6 @@
   "suspect": true,
   "first_seen": "2026-12-06"
  },
- "g2b:R26BK01825584": {
-  "uid": "g2b:R26BK01825584",
-  "source": "나라장터",
-  "no": "R26BK01825584",
-  "title": "울산시내버스 LED행선지전광판 물품구매 요청(수의계약)",
-  "org": "조달청 부산지방조달청",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01825584&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "울산광역시버스운송사업조합",
-  "posted": "2026-11-13 09:51",
-  "close": "2026-11-19 12:00",
-  "open_": "2026-11-19 13:00",
-  "price": 336363636,
-  "qual": "수의계약",
-  "status": "정상",
-  "region": "울산",
-  "media": [
-   "옥외"
-  ],
-  "kind": "대행 용역",
-  "suspect": true,
-  "first_seen": "2026-12-06"
- },
  "g2b:R26BK01841710": {
   "uid": "g2b:R26BK01841710",
   "source": "나라장터",
@@ -1768,29 +1745,6 @@
   "region": "그 외",
   "media": [
    "옥외"
-  ],
-  "kind": "민간",
-  "suspect": true,
-  "first_seen": "2026-12-06"
- },
- "nuri:R26BK01811994": {
-  "uid": "nuri:R26BK01811994",
-  "source": "누리장터",
-  "no": "R26BK01811994",
-  "title": "화양동1-1번지일대 도심복합개발사업 마케팅(분양,광고)업체 선정 입찰공고",
-  "org": "화양동1-1번지일대 도심복합개발사업 준비위원회",
-  "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01811994&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=22",
-  "ord": 0,
-  "demand_org": "준비위원회 사무실(서울시 광진구 군자로 25, 2층(화양동))",
-  "posted": "2026-11-05 13:40",
-  "close": "2026-11-19 15:00",
-  "open_": "2026-11-19 16:00",
-  "price": null,
-  "qual": "일반경쟁, 적격심사제, 참가자격 공고서 참조",
-  "status": "정상",
-  "region": "서울",
-  "media": [
-   "기타"
   ],
   "kind": "민간",
   "suspect": true,
