@@ -1265,98 +1265,6 @@
   "suspect": false,
   "first_seen": "2026-12-06"
  },
- "g2b:R26BK01811720": {
-  "uid": "g2b:R26BK01811720",
-  "source": "나라장터",
-  "no": "R26BK01811720",
-  "title": "2027년 상반기 정부광고1팀(서울·경기권역) 온라인 협력업체 선정",
-  "org": "한국언론진흥재단",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01811720&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "한국언론진흥재단",
-  "posted": "2026-11-09 10:41",
-  "close": "2026-11-20 11:00",
-  "open_": "2026-11-20 12:00",
-  "price": 6363636364,
-  "qual": "업종제한, 일반경쟁",
-  "status": "정상",
-  "region": "서울",
-  "media": [
-   "모바일·디지털"
-  ],
-  "kind": "대행 용역",
-  "suspect": false,
-  "first_seen": "2026-12-06"
- },
- "g2b:R26BK01811834": {
-  "uid": "g2b:R26BK01811834",
-  "source": "나라장터",
-  "no": "R26BK01811834",
-  "title": "2027년 상반기 정부광고2팀(인천·대전·세종·충청권역) 온라인 협력업체 선정",
-  "org": "한국언론진흥재단",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01811834&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "한국언론진흥재단",
-  "posted": "2026-11-09 10:47",
-  "close": "2026-11-20 11:00",
-  "open_": "2026-11-20 12:00",
-  "price": 5454545455,
-  "qual": "업종제한, 일반경쟁",
-  "status": "정상",
-  "region": "인천",
-  "media": [
-   "모바일·디지털"
-  ],
-  "kind": "대행 용역",
-  "suspect": false,
-  "first_seen": "2026-12-06"
- },
- "g2b:R26BK01811926": {
-  "uid": "g2b:R26BK01811926",
-  "source": "나라장터",
-  "no": "R26BK01811926",
-  "title": "2027년 상반기 정부광고3팀(부산·대구·울산·경상권역) 온라인 협력업체 선정",
-  "org": "한국언론진흥재단",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01811926&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "한국언론진흥재단",
-  "posted": "2026-11-09 10:49",
-  "close": "2026-11-20 11:00",
-  "open_": "2026-11-20 12:00",
-  "price": 3000000000,
-  "qual": "업종제한, 일반경쟁",
-  "status": "정상",
-  "region": "부산",
-  "media": [
-   "모바일·디지털"
-  ],
-  "kind": "대행 용역",
-  "suspect": false,
-  "first_seen": "2026-12-06"
- },
- "g2b:R26BK01831516": {
-  "uid": "g2b:R26BK01831516",
-  "source": "나라장터",
-  "no": "R26BK01831516",
-  "title": "2027년 대기환경 옥외전광판 유지관리 용역",
-  "org": "인천광역시 보건환경연구원",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01831516&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "인천광역시 보건환경연구원",
-  "posted": "2026-11-16 10:19",
-  "close": "2026-11-20 10:00",
-  "open_": "2026-11-20 11:00",
-  "price": 54789000,
-  "qual": "지역제한(본사또는참여지사소재지), 업종제한, 수의계약",
-  "status": "정상",
-  "region": "인천",
-  "media": [
-   "옥외"
-  ],
-  "kind": "대행 용역",
-  "suspect": true,
-  "first_seen": "2026-12-06"
- },
  "g2b:R26BK01841710": {
   "uid": "g2b:R26BK01841710",
   "source": "나라장터",
@@ -1975,29 +1883,6 @@
   "region": "전국",
   "media": [
    "옥외"
-  ],
-  "kind": "대행 용역",
-  "suspect": false,
-  "first_seen": "2026-12-06"
- },
- "g2b:R26BK01812010": {
-  "uid": "g2b:R26BK01812010",
-  "source": "나라장터",
-  "no": "R26BK01812010",
-  "title": "2027년 상반기 정부광고 온라인 키워드광고 협력업체 선정",
-  "org": "한국언론진흥재단",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01812010&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "한국언론진흥재단",
-  "posted": "2026-11-09 10:53",
-  "close": "2026-11-20 11:00",
-  "open_": "2026-11-20 12:00",
-  "price": 1090909090,
-  "qual": "업종제한, 일반경쟁",
-  "status": "정상",
-  "region": "전국",
-  "media": [
-   "모바일·디지털"
   ],
   "kind": "대행 용역",
   "suspect": false,
