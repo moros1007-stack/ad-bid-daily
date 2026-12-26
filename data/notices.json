@@ -1265,29 +1265,6 @@
   "suspect": false,
   "first_seen": "2026-12-06"
  },
- "g2b:R26BK01841710": {
-  "uid": "g2b:R26BK01841710",
-  "source": "나라장터",
-  "no": "R26BK01841710",
-  "title": "역구내 고소부위 조명광고 및 부속설비 철거 용역",
-  "org": "서울교통공사",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01841710&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "서울교통공사",
-  "posted": "2026-11-19 13:09",
-  "close": "2026-11-25 10:00",
-  "open_": "2026-11-25 11:00",
-  "price": 36353409,
-  "qual": "지역제한(본사또는참여지사소재지), 업종제한, 수의계약",
-  "status": "정상",
-  "region": "서울",
-  "media": [
-   "기타"
-  ],
-  "kind": "대행 용역",
-  "suspect": true,
-  "first_seen": "2026-12-06"
- },
  "g2b:R26BK01850547": {
   "uid": "g2b:R26BK01850547",
   "source": "나라장터",
@@ -1332,29 +1309,6 @@
   ],
   "kind": "대행 용역",
   "suspect": true,
-  "first_seen": "2026-12-06"
- },
- "g2b:R26BK01840990": {
-  "uid": "g2b:R26BK01840990",
-  "source": "나라장터",
-  "no": "R26BK01840990",
-  "title": "2026 문화가 있는 날-문화가 있는 산업단지 「메이커스 남동」산단 특화 다큐멘터리 제작 및 송출 대행 용역(수의계약)",
-  "org": "인천가톨릭대학교 산학협력단",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01840990&bidPbancOrd=001",
-  "ord": 1,
-  "demand_org": "인천가톨릭대학교 산학협력단",
-  "posted": "2026-11-20 16:55",
-  "close": "2026-11-25 17:00",
-  "open_": "2026-11-25 18:00",
-  "price": 90909091,
-  "qual": "수의계약",
-  "status": "취소",
-  "region": "인천",
-  "media": [
-   "기타"
-  ],
-  "kind": "대행 용역",
-  "suspect": false,
   "first_seen": "2026-12-06"
  },
  "g2b:R26BK01841435": {
