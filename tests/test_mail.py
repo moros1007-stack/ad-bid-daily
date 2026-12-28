@@ -76,6 +76,26 @@ class BuildTest(unittest.TestCase):
         self.assertIn("서울교통공사: 미수집: timed out", t)
         self.assertNotIn("나라장터:", t)
 
+    def test_portal_down_is_not_reported_as_zero_new(self):
+        why = "실패: URLError: timed out (https://apis.data.go.kr/B010003/OnbidPbancListSrvc2/getPbancList2)"
+        st = {"나라장터": why, "온비드": why, "누리장터": why, "서울교통공사": "정상"}
+        msg = mail.build([ROWS[4]], st, NOW, PAGE)
+        self.assertEqual(msg["Subject"], "[광고입찰] 12/7(월) 새 공고 확인 못 함(공공데이터포털 연결 실패) · 3일 내 마감 1건")
+        for kind in ("plain", "html"):
+            t = msg.get_body((kind,)).get_content()
+            self.assertIn("새 공고를 확인하지 못했습니다", t)
+            self.assertNotIn("새로 올라온 공고가 없습니다", t)
+            self.assertNotIn("apis.data.go.kr", t)
+            self.assertIn("온비드: 실패: 연결 시간 초과", t)
+
+    def test_portal_down_with_new_from_transit(self):
+        st = {"나라장터": "실패: x", "온비드": "실패: x", "누리장터": "실패: x"}
+        self.assertIn("신규 2건", mail.build(ROWS, st, NOW, PAGE)["Subject"])
+
+    def test_one_source_down_keeps_subject(self):
+        st = {"나라장터": "정상", "온비드": "실패: x", "누리장터": "정상"}
+        self.assertEqual(mail.build(ROWS, st, NOW, PAGE)["Subject"], "[광고입찰] 12/7(월) 신규 2건 · 3일 내 마감 1건")
+
     def test_quiet_day(self):
         msg = mail.build([], {}, NOW, PAGE)
         self.assertEqual(msg["Subject"], "[광고입찰] 12/7(월) 신규 0건 · 3일 내 마감 0건")

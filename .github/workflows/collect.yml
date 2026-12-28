@@ -1,0 +1,124 @@
+name: 수집 (daily.yml이 불러 씀)
+
+# 한 번의 수집 시도. 부를 때마다 새 서버에서 돈다.
+# 공공데이터포털에 연결되지 않는 서버를 받으면 수집하지 않고 next=true 로 다음 시도에 넘긴다(scripts/portal.py)
+
+on:
+  workflow_call:
+    inputs:
+      last:
+        description: 마지막 시도 — 포털이 안 돼도 나머지를 수집하고 게시한다
+        type: boolean
+        default: false
+    secrets:
+      DATA_GO_KR_KEY:
+        required: false
+    outputs:
+      next:
+        value: ${{ jobs.build.outputs.next }}
+      done:
+        value: ${{ jobs.build.outputs.done }}
+      code:
+        value: ${{ jobs.build.outputs.code }}
+      status:
+        value: ${{ jobs.build.outputs.status }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      next: ${{ steps.portal.outputs.next }}
+      done: ${{ steps.done.outputs.done }}
+      code: ${{ steps.run.outputs.code }}
+      status: ${{ steps.status.outputs.status }}
+    env:
+      TZ: Asia/Seoul
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # 예전 실행을 '다시 실행'해도 항상 최신 기록에서 시작
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: 테스트 (코드가 바뀐 경우만)
+        if: github.event_name != 'schedule'
+        run: python -m unittest discover -s tests -t .
+
+      - name: 포털 연결 확인
+        id: portal
+        env:
+          LAST: ${{ inputs.last }}
+        run: python scripts/portal.py
+
+      - name: 수집·페이지 생성
+        if: steps.portal.outputs.go == 'true'
+        id: run
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          set +e
+          python scripts/run_daily.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 0 = 정상·일부 실패, 2 = 모든 출처 실패(페이지는 만들어짐). 그 밖은 프로그램 오류 → 게시하지 않음
+          if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
+
+      - name: 출처별 상태
+        if: steps.portal.outputs.go == 'true'
+        id: status
+        run: |
+          python - <<'PY'
+          import json, os
+          s = json.load(open("out/status.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("status=" + json.dumps(s["status"], ensure_ascii=False) + chr(10))
+          c = s["counts"]
+          print(f"::notice title=수집 결과::전체 {c['total']}건, 오늘 신규 {c['new']}건")
+          for name, v in s["status"].items():
+              if v != "정상":
+                  print(f"::warning title={name}::{v}")
+          for w in s.get("warnings", []):
+              print(f"::warning title=데이터 경고::{w}")
+          PY
+
+      - name: 누적 기록 저장
+        if: steps.portal.outputs.go == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 이번 실행 결과로 기록 파일을 통째로 덮어씀(줄 단위 병합으로 JSON이 섞이지 않게)
+          cp data/notices.json data/state.json data/signals.json "$RUNNER_TEMP"/
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp "$RUNNER_TEMP"/notices.json "$RUNNER_TEMP"/state.json "$RUNNER_TEMP"/signals.json data/
+            git add data/notices.json data/state.json data/signals.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "데이터 갱신 $(date +%F)"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+      - name: 게시 파일 준비
+        if: steps.portal.outputs.go == 'true'
+        run: |
+          mkdir -p site
+          cp out/index.html out/status.json site/
+
+      - uses: actions/configure-pages@v5
+        if: steps.portal.outputs.go == 'true'
+
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.portal.outputs.go == 'true'
+        with:
+          path: site
+
+      - name: 게시 준비 끝
+        id: done
+        if: steps.portal.outputs.go == 'true'
+        run: echo "done=true" >> "$GITHUB_OUTPUT"

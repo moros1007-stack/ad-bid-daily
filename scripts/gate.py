@@ -2,7 +2,8 @@
 
 GitHub 예약 실행은 몇 시간씩 늦거나 빠지기도 해서 하루에 여러 시각을 예약해 두고,
 가장 먼저 도착한 실행만 수집·게시·메일을 하고 나머지는 여기서 멈춘다.
-결과는 GITHUB_OUTPUT 에 run=true|false.
+단, 그 실행에서 공공데이터포털(나라장터·온비드·누리장터·재입찰 예고)이 모두 실패했으면 다시 시도한다(retry=true).
+결과는 GITHUB_OUTPUT 에 run=true|false, retry=true|false.
 GitHub 조회가 안 되면 run=true — 메일이 빠지는 것보다 한 번 더 가는 편이 낫다.
 """
 from __future__ import annotations
@@ -20,6 +21,8 @@ from bidscrap.model import kst_now  # noqa: E402
 API = "https://api.github.com"
 START_HOUR = 5   # 한국시간 이 시각 전에 도착한 예약 실행은 전날 예약이 늦게 온 것 → 건너뜀
 MAIL_JOB = "mail"
+PORTAL = ("나라장터", "온비드", "누리장터", "재입찰 예고")
+STATE = Path(__file__).resolve().parents[1] / "data" / "state.json"
 
 
 def day_start_utc(now_kst: datetime) -> str:
@@ -28,12 +31,20 @@ def day_start_utc(now_kst: datetime) -> str:
     return start.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def decide(event: str, now_kst: datetime, runs: list[dict], jobs_of, run_id) -> tuple[bool, str]:
-    """(이번 실행을 할지, 이유). runs: 오늘 생긴 예약 실행 목록, jobs_of(run_id) → 그 실행의 작업 목록."""
+def portal_ok_today(state: dict, now_kst: datetime) -> bool:
+    """오늘 포털 출처를 하나라도 받았는지. 기록이 없으면 True(메일이 되풀이되지 않게)."""
+    last = state.get("last_success") or {}
+    got = [str(last[n]) for n in PORTAL if last.get(n)]
+    return not got or any(v.startswith(now_kst.date().isoformat()) for v in got)
+
+
+def decide(event: str, now_kst: datetime, runs: list[dict], jobs_of, run_id,
+           portal_ok: bool = True) -> tuple[bool, str, bool]:
+    """(이번 실행을 할지, 이유, 재시도인지). runs: 오늘 생긴 예약 실행 목록, jobs_of(run_id) → 그 실행의 작업 목록."""
     if event != "schedule":
-        return True, "예약 실행이 아님"
+        return True, "예약 실행이 아님", False
     if now_kst.hour < START_HOUR:
-        return False, f"한국시간 {START_HOUR:02d}시 전 — 전날 예약이 늦게 도착한 것으로 보고 건너뜀"
+        return False, f"한국시간 {START_HOUR:02d}시 전 — 전날 예약이 늦게 도착한 것으로 보고 건너뜀", False
     since = day_start_utc(now_kst)
     for r in runs:
         if str(r.get("id")) == str(run_id) or r.get("event") != "schedule":
@@ -41,8 +52,10 @@ def decide(event: str, now_kst: datetime, runs: list[dict], jobs_of, run_id) -> 
         if (r.get("created_at") or "") < since:
             continue
         if any(j.get("name") == MAIL_JOB and j.get("conclusion") == "success" for j in jobs_of(r["id"])):
-            return False, f"오늘 이미 메일을 보낸 예약 실행이 있음 (실행 {r['id']})"
-    return True, "오늘 첫 예약 실행"
+            if not portal_ok:
+                return True, "오늘 메일은 갔지만 공공데이터포털을 못 받아 다시 시도", True
+            return False, f"오늘 이미 메일을 보낸 예약 실행이 있음 (실행 {r['id']})", False
+    return True, "오늘 첫 예약 실행", False
 
 
 def _workflow_file(env) -> str:
@@ -50,7 +63,15 @@ def _workflow_file(env) -> str:
     return ref.rsplit("/", 1)[-1] or "daily.yml"
 
 
-def main(environ=None, get=get_text, now: datetime | None = None) -> int:
+def _state(path) -> dict:
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def main(environ=None, get=get_text, now: datetime | None = None, state_path=STATE) -> int:
     env = os.environ if environ is None else environ
     now = now or kst_now()
     event = env.get("GITHUB_EVENT_NAME") or ""
@@ -68,16 +89,16 @@ def main(environ=None, get=get_text, now: datetime | None = None) -> int:
         if event == "schedule" and now.hour >= START_HOUR:
             runs = fetch(f"/actions/workflows/{_workflow_file(env)}/runs",
                          {"event": "schedule", "created": ">=" + day_start_utc(now), "per_page": 100})["workflow_runs"]
-        ok, why = decide(event, now, runs, lambda i: fetch(f"/actions/runs/{i}/jobs")["jobs"],
-                         env.get("GITHUB_RUN_ID"))
+        ok, why, retry = decide(event, now, runs, lambda i: fetch(f"/actions/runs/{i}/jobs")["jobs"],
+                                env.get("GITHUB_RUN_ID"), portal_ok_today(_state(state_path), now))
     except Exception as e:  # 조회 실패 → 그냥 실행 (토큰·주소는 기록하지 않음)
-        ok, why = True, f"실행 기록 확인 실패({type(e).__name__}) — 그냥 실행"
+        ok, retry, why = True, False, f"실행 기록 확인 실패({type(e).__name__}) — 그냥 실행"
         print(f"::warning title=하루 한 번 확인::{why}")
     print(f"::notice title=하루 한 번 확인::{'실행' if ok else '건너뜀'} — {why}")
     out = env.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a", encoding="utf-8") as f:
-            f.write(f"run={'true' if ok else 'false'}\n")
+            f.write(f"run={str(ok).lower()}\nretry={str(retry).lower()}\n")
     return 0
 
 
