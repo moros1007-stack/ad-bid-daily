@@ -5156,5 +5156,28 @@
   "kind": "민간",
   "suspect": true,
   "first_seen": "2026-12-28"
+ },
+ "g2b:R26BK01925410": {
+  "uid": "g2b:R26BK01925410",
+  "source": "나라장터",
+  "no": "R26BK01925410",
+  "title": "2027년 친환경농산물자조금 TV/라디오 등 매체 홍보 대행 협력사 선정",
+  "org": "친환경농산물의무자조금관리위원회",
+  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01925410&bidPbancOrd=000",
+  "ord": 0,
+  "demand_org": "친환경농산물의무자조금관리위원회",
+  "posted": "2026-12-28 09:31",
+  "close": null,
+  "open_": "2027-02-10 17:00",
+  "price": 363636364,
+  "qual": "제한경쟁",
+  "status": "정상",
+  "region": "전국",
+  "media": [
+   "방송"
+  ],
+  "kind": "대행 용역",
+  "suspect": false,
+  "first_seen": "2026-12-28"
  }
 }
