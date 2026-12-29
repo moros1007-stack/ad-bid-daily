@@ -5179,5 +5179,51 @@
   "kind": "대행 용역",
   "suspect": false,
   "first_seen": "2026-12-28"
+ },
+ "nuri:R26BK01928003": {
+  "uid": "nuri:R26BK01928003",
+  "source": "누리장터",
+  "no": "R26BK01928003",
+  "title": "[재입찰공고] 대전하나시티즌 LED 광고 보드 임대 및 운영 업체 선정",
+  "org": "재단법인 하나금융축구단",
+  "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01928003&bidPbancOrd=000&fileType=&fileSeq=4&prcmBsneSeCd=22",
+  "ord": 0,
+  "demand_org": "대전광역시 유성구 월드컵대로 32 대전월드컵경기장 서관 3층 대전하나시티즌 사무국",
+  "posted": "2026-12-29 11:39",
+  "close": null,
+  "open_": "2027-01-05 16:00",
+  "price": null,
+  "qual": "일반경쟁, 제안서평가에의한낙찰자결정, 참가자격 공고서 참조",
+  "status": "정상",
+  "region": "대전",
+  "media": [
+   "기타"
+  ],
+  "kind": "민간",
+  "suspect": false,
+  "first_seen": "2026-12-29"
+ },
+ "nuri:R26BK01927845": {
+  "uid": "nuri:R26BK01927845",
+  "source": "누리장터",
+  "no": "R26BK01927845",
+  "title": "27년 제주SK FC 옥외광고물 제작설치 및 시설물 관리 위탁",
+  "org": "제주유나이티드에프씨주식회사",
+  "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01927845&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=22",
+  "ord": 0,
+  "demand_org": "제주SK 클럽하우스 회의실",
+  "posted": "2026-12-29 11:02",
+  "close": null,
+  "open_": "2027-01-12 10:00",
+  "price": null,
+  "qual": "일반경쟁, 제안서평가에의한낙찰자결정, 참가자격 공고서 참조",
+  "status": "정상",
+  "region": "그 외",
+  "media": [
+   "옥외"
+  ],
+  "kind": "민간",
+  "suspect": false,
+  "first_seen": "2026-12-29"
  }
 }
