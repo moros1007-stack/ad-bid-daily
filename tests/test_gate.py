@@ -64,7 +64,14 @@ class DecideTest(unittest.TestCase):
 
     def test_portal_ok_today(self):
         def st(**kw): return {"last_success": kw}
-        self.assertTrue(gate.portal_ok_today(st(온비드="2026-12-09 09:10", 나라장터="2026-12-08 09:00"), NOW))
+        ok = "2026-12-09 09:10"
+        self.assertTrue(gate.portal_ok_today(st(온비드=ok, 나라장터=ok, 누리장터=ok), NOW))
+        for name in ("온비드", "나라장터", "누리장터"):   # 하나만 못 받아도 그날 다시 시도 (2026-12-29 온비드 사례)
+            got = {"온비드": ok, "나라장터": ok, "누리장터": ok, name: "2026-12-08 09:00"}
+            self.assertFalse(gate.portal_ok_today(st(**got), NOW), name)
+        # 재입찰 예고·교통공사만 못 받은 날은 메일을 또 보내지 않는다
+        self.assertTrue(gate.portal_ok_today(st(온비드=ok, 나라장터=ok, 누리장터=ok,
+                                                **{"재입찰 예고": "2026-12-08 09:00", "서울교통공사": "2026-12-08 09:00"}), NOW))
         self.assertFalse(gate.portal_ok_today(st(온비드="2026-12-08 09:10", 서울교통공사="2026-12-09 09:10"), NOW))
         self.assertTrue(gate.portal_ok_today({}, NOW))   # 기록을 못 읽으면 다시 돌리지 않음(메일 반복 방지)
 

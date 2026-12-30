@@ -2,7 +2,7 @@
 
 GitHub 예약 실행은 몇 시간씩 늦거나 빠지기도 해서 하루에 여러 시각을 예약해 두고,
 가장 먼저 도착한 실행만 수집·게시·메일을 하고 나머지는 여기서 멈춘다.
-단, 그 실행에서 공공데이터포털(나라장터·온비드·누리장터·재입찰 예고)이 모두 실패했으면 다시 시도한다(retry=true).
+단, 나라장터·온비드·누리장터 중 오늘 못 받은 곳이 있으면 다시 시도한다(retry=true).
 결과는 GITHUB_OUTPUT 에 run=true|false, retry=true|false.
 GitHub 조회가 안 되면 run=true — 메일이 빠지는 것보다 한 번 더 가는 편이 낫다.
 """
@@ -21,7 +21,7 @@ from bidscrap.model import kst_now  # noqa: E402
 API = "https://api.github.com"
 START_HOUR = 5   # 한국시간 이 시각 전에 도착한 예약 실행은 전날 예약이 늦게 온 것 → 건너뜀
 MAIL_JOB = "mail"
-PORTAL = ("나라장터", "온비드", "누리장터", "재입찰 예고")
+PORTAL = ("나라장터", "온비드", "누리장터")   # 공고 출처 — 하나라도 못 받으면 같은 날 다시 시도
 STATE = Path(__file__).resolve().parents[1] / "data" / "state.json"
 
 
@@ -32,10 +32,10 @@ def day_start_utc(now_kst: datetime) -> str:
 
 
 def portal_ok_today(state: dict, now_kst: datetime) -> bool:
-    """오늘 포털 출처를 하나라도 받았는지. 기록이 없으면 True(메일이 되풀이되지 않게)."""
+    """오늘 공고 출처 세 곳을 모두 받았는지. 기록이 없는 출처는 따지지 않는다(메일이 되풀이되지 않게)."""
     last = state.get("last_success") or {}
     got = [str(last[n]) for n in PORTAL if last.get(n)]
-    return not got or any(v.startswith(now_kst.date().isoformat()) for v in got)
+    return all(v.startswith(now_kst.date().isoformat()) for v in got)
 
 
 def decide(event: str, now_kst: datetime, runs: list[dict], jobs_of, run_id,
@@ -53,7 +53,7 @@ def decide(event: str, now_kst: datetime, runs: list[dict], jobs_of, run_id,
             continue
         if any(j.get("name") == MAIL_JOB and j.get("conclusion") == "success" for j in jobs_of(r["id"])):
             if not portal_ok:
-                return True, "오늘 메일은 갔지만 공공데이터포털을 못 받아 다시 시도", True
+                return True, "오늘 메일은 갔지만 못 받은 공고 출처가 있어 다시 시도", True
             return False, f"오늘 이미 메일을 보낸 예약 실행이 있음 (실행 {r['id']})", False
     return True, "오늘 첫 예약 실행", False
 
