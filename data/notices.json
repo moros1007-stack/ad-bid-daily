@@ -1358,30 +1358,6 @@
   "suspect": true,
   "first_seen": "2026-12-06"
  },
- "g2b:R26BK01865309": {
-  "uid": "g2b:R26BK01865309",
-  "source": "나라장터",
-  "no": "R26BK01865309",
-  "title": "관광홍보 디지털 전광판 설치공사 관급자재(독립형 LED 전광판) 제작, 설치",
-  "org": "울산광역시",
-  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01865309&bidPbancOrd=000",
-  "ord": 0,
-  "demand_org": "울산광역시",
-  "posted": "2026-12-01 11:23",
-  "close": "2026-12-02 12:00",
-  "open_": "2026-12-02 13:00",
-  "price": 259090909,
-  "qual": "수의계약",
-  "status": "정상",
-  "region": "울산",
-  "media": [
-   "옥외",
-   "모바일·디지털"
-  ],
-  "kind": "대행 용역",
-  "suspect": true,
-  "first_seen": "2026-12-06"
- },
  "nuri:R26BK01760377": {
   "uid": "nuri:R26BK01760377",
   "source": "누리장터",
